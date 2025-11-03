@@ -1,37 +1,31 @@
+import CharacterInfo from "./components/CharacterInfo";
+import Loading from "./components/Loading";
+import { useCounter } from "./hooks/useCounter";
+import { useFetch } from "./hooks/useFetch";
 
-import React, { useState } from 'react';
-import { Login } from '/src/components/Login.jsx';
-import { Register } from '/src/components/Register.jsx';
+function App() {
+  const { count, increment, decrement } = useCounter(1);
+  const { data, loading, error } = useFetch(
+    `https://rickandmortyapi.com/api/character/${count}`,
+  );
 
-export const App = () => {
-    
-    const [user, setUser] = useState(''); 
-    const handleLogin = (username) => {
-        setUser(username);
-    }
+  return (
+    <main className="container">
+      <h1>Personajes de Rick & Morty</h1>
 
-    const handleLogout = () => {
-        setUser('');
-    }
+      {loading && <Loading />}
 
-    return (
-        <div>
-            {
-            user ? (
-             <div>
-                <h1>¡Hola de nuevo {user}!</h1>
-                <button onClick={handleLogout}>Logout</button>
-            </div>
-                )
-                : (
-                    <h1>Bienvenido. inicia sesión o registrate.</h1>
-                )
-            }
-            <hr />
-            <div style={{ display: 'flex', gap: '30px' }}>
-                <Login handleLogin={handleLogin} />
-                <Register />
-            </div>
-        </div>
-    )
+      {error && <p>{error}</p>}
+
+      {data && !loading && <CharacterInfo character={data} />}
+
+      <div>
+        <button onClick={decrement}>Anterior</button>
+
+        <button onClick={increment}>Siguiente</button>
+      </div>
+    </main>
+  );
 }
+
+export default App;
